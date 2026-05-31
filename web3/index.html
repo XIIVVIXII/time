@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Town | ระบบประกาศไฟต์ตรง</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@200;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #ff85a2; 
+            --secondary: #4a90e2; 
+            --pastel-pink: #fff5f8;
+            --pastel-blue: #f0f7ff;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        body { 
+            font-family: 'Kanit', sans-serif; 
+            background: linear-gradient(135deg, #a0c7f3 0%, #d2e4f9 100%); 
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        /* การ์ดสไตล์มินิมอลพาสเทล */
+        .soft-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04);
+            border-radius: 24px;
+            transition: all 0.3s ease;
+        }
+        .soft-input {
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .soft-input:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.15);
+        }
+        /* กล่องแสดงคำประกาศสไตล์ Console ในเกม */
+        .gov-box {
+            background: #1e293b;
+            color: #38bdf8;
+            font-family: monospace;
+            border-radius: 16px;
+            border: 1px solid #334155;
+            transition: all 0.2s;
+        }
+        .gov-box:hover {
+            border-color: #475569;
+            background: #0f172a;
+        }
+        .btn-copy {
+            transition: all 0.2s;
+        }
+        .btn-copy:active {
+            transform: scale(0.95);
+        }
+        .fade-in { 
+            animation: fadeIn 0.8s ease-in-out; 
+        }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+    </style>
+</head>
+<body class="p-6 md:p-12 flex items-center justify-center">
+
+    <div class="max-w-4xl w-full fade-in">
+        <div class="mb-6">
+            <a href="../index.html" class="inline-flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 transition font-semibold bg-white/60 px-4 py-2 rounded-full shadow-sm hover:shadow">
+                ✨ กลับสู่หน้าหลัก Portal
+            </a>
+        </div>
+
+        <div class="soft-card p-8 md:p-12">
+            <div class="text-center mb-10">
+                <h1 class="text-4xl font-semibold tracking-wide text-slate-800 mb-3">📢 ระบบประกาศไฟต์ตรง</h1>
+                <div class="w-16 h-[2px] bg-slate-300 mx-auto mb-3"></div>
+                <p class="text-xs text-slate-400 tracking-[0.2em] uppercase font-bold">Time Town Fight Management Systems</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-2 uppercase tracking-wider">ฝ่ายที่ 1 (ตระกูล/แก๊ง)</label>
+                    <input type="text" id="sideA" list="sideAOptions" class="soft-input w-full p-3.5 text-sm bg-white font-semibold text-slate-700 shadow-sm cursor-pointer" placeholder="-- เลือกรอบเมือง หรือพิมพ์ชื่อฝ่ายที่ 1 เอง --" onfocus="this.value=''">
+                    <datalist id="sideAOptions">
+                        </datalist>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-2 uppercase tracking-wider">ฝ่ายที่ 2 (ตระกูล/แก๊ง)</label>
+                    <input type="text" id="sideB" list="sideBOptions" class="soft-input w-full p-3.5 text-sm bg-white font-semibold text-slate-700 shadow-sm cursor-pointer" placeholder="-- เลือกรอบเมือง หรือพิมพ์ชื่อฝ่ายที่ 2 เอง --" onfocus="this.value=''">
+                    <datalist id="sideBOptions">
+                        </datalist>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-2 uppercase tracking-wider">ระยะเวลาคูลดาวน์</label>
+                    <select id="cdTime" class="soft-input w-full p-3.5 text-sm bg-white font-semibold text-slate-700 shadow-sm cursor-pointer">
+                        <option value="3">3 นาที</option>
+                        <option value="5">5 นาที</option>
+                        <option value="10">10 นาที</option>
+                        <option value="15">15 นาที</option>
+                        <option value="20">20 นาที</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-2 uppercase tracking-wider">เวลาเริ่มไฟต์ (คำนวณให้อัตโนมัติ/แก้ไขเองได้)</label>
+                    <input type="time" id="startTime" class="soft-input w-full p-[11px] text-sm text-slate-700 font-semibold shadow-sm">
+                </div>
+            </div>
+
+            <div class="space-y-8">
+                <div>
+                    <div class="flex justify-between items-center mb-2.5">
+                        <span class="text-xs font-bold text-pink-600 bg-pink-50 border border-pink-100 px-4 py-1.5 rounded-full shadow-sm">📍 ประกาศที่ 1: แพทย์กำลังเข้าพื้นที่</span>
+                        <button onclick="copyToClipboard('govText1', this)" class="btn-copy text-xs font-bold text-white bg-[#4a90e2] hover:bg-blue-600 px-5 py-2 rounded-xl shadow-md hover:shadow-lg">
+                            คัดลอกข้อความ 📋
+                        </button>
+                    </div>
+                    <div id="govText1" class="gov-box p-4 md:p-5 text-sm font-mono whitespace-pre-wrap break-all select-all shadow-inner">/gov ขณะนี้แพทย์กำลังเข้าพื้นที่สตอรี่ระหว่างตระกูล - VS - ขอความร่วมมือให้หยุดการกระทำทุกรูปแบบ ขอบคุณค่ะ/ครับ</div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-2.5">
+                        <span class="text-xs font-bold text-amber-600 bg-amber-50 border border-amber-100 px-4 py-1.5 rounded-full shadow-sm">⏱️ ประกาศที่ 2: ตั้งคูลดาวน์ไฟต์ตรง</span>
+                        <button onclick="copyToClipboard('govText2', this)" class="btn-copy text-xs font-bold text-white bg-[#4a90e2] hover:bg-blue-600 px-5 py-2 rounded-xl shadow-md hover:shadow-lg">
+                            คัดลอกข้อความ 📋
+                        </button>
+                    </div>
+                    <div id="govText2" class="gov-box p-4 md:p-5 text-sm font-mono whitespace-pre-wrap break-all select-all shadow-inner">/gov ประกาศสตอรี่ระหว่างตระกูล - VS - คูลดาวน์ 5 นาที เริ่มเวลา --:-- น.</div>
+                </div>
+            </div>
+
+        </div>
+        
+        <div class="mt-12 text-center text-[10px] text-slate-500 tracking-[0.4em] uppercase font-semibold">Est. 2026 • Time Town Project System</div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // Firebase Configuration (เชื่อมฐานข้อมูลเดียวกับเว็บหลักของคุณ)
+        const firebaseConfig = {
+            apiKey: "AIzaSyDErmAM7dA7NJ19jPLGgqKEqLpFW2qwdN0",
+            authDomain: "emss-ebb6e.firebaseapp.com",
+            projectId: "emss-ebb6e",
+            databaseURL: "https://emss-ebb6e-default-rtdb.asia-southeast1.firebasedatabase.app/",
+            appId: "1:154198162358:web:f16c1ffd840ceaa8845f17"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const selectA = document.getElementById('sideA');
+        const selectB = document.getElementById('sideB');
+        const cdTimeSelect = document.getElementById('cdTime');
+        const startTimeInput = document.getElementById('startTime');
+
+        // ฟังก์ชันคำนวณเวลาเริ่มไฟต์อัตโนมัติ (เวลาปัจจุบันเครื่องคอมพิวเตอร์ + นาทีคูลดาวน์)
+        function autoCalculateStartTime() {
+            const cooldownMinutes = parseInt(cdTimeSelect.value) || 5;
+            const now = new Date();
+            
+            // ทำการบวกนาทีเพิ่มเข้าไปตามที่เลือกคูลดาวน์
+            now.setMinutes(now.getMinutes() + cooldownMinutes);
+            
+            const hr = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            
+            // แสดงผลลัพธ์ในช่องเวลา
+            startTimeInput.value = `${hr}:${min}`;
+        }
+
+        // สั่งให้คำนวณเวลาตั้งแต่เปิดหน้าจอคอมขึ้นมาครั้งแรก
+        autoCalculateStartTime();
+
+        // ฟังก์ชันดึงรายชื่อตระกูลจาก Firebase Path: gang_list มาใส่ในช่องเลือกตัวเลือก
+        onValue(ref(db, 'gang_list'), (snapshot) => {
+            const data = snapshot.val();
+            
+            const sideAOptions = document.getElementById('sideAOptions');
+            const sideBOptions = document.getElementById('sideBOptions');
+            
+            if (sideAOptions) sideAOptions.innerHTML = '';
+            if (sideBOptions) sideBOptions.innerHTML = '';
+
+            if (data) {
+                // เรียงลำดับตัวอักษรภาษาไทย ก-ฮ ตามชื่อแก๊ง เพื่อความง่ายต่อการค้นหาบนคอมพิวเตอร์
+                const sortedGangs = Object.entries(data).sort((a, b) => {
+                    const nameA = a[1].thaiName || a[1].name || a[1];
+                    const nameB = b[1].thaiName || b[1].name || b[1];
+                    return nameA.localeCompare(nameB, 'th', { sensitivity: 'base' });
+                });
+
+                sortedGangs.forEach(([key, value]) => {
+                    const gangName = value.name || value;
+                    const thaiName = value.thaiName || ''; // เพิ่มการดึงค่า thaiName จาก Firebase
+                    const typeEmoji = value.type === 'fam' ? '🌸' : '🛡️';
+                    
+                    // ปรับรูปแบบแสดงผลในตัวเลือก: ถ้ามีชื่อไทยให้แสดงต่อท้ายชื่ออังกฤษ เช่น 🛡️ O7X — โอเซเว่นเอ็กซ์
+                    const optText = `${typeEmoji} ${gangName}${thaiName ? ` — ${thaiName}` : ''}`;
+
+                    if (sideAOptions) {
+                        const optionA = document.createElement('option');
+                        optionA.value = gangName;
+                        optionA.textContent = optText;
+                        sideAOptions.appendChild(optionA);
+                    }
+
+                    if (sideBOptions) {
+                        const optionB = document.createElement('option');
+                        optionB.value = gangName;
+                        optionB.textContent = optText;
+                        sideBOptions.appendChild(optionB);
+                    }
+                });
+            }
+        });
+
+        // ฟังก์ชันสำหรับอัปเดตชุดข้อความ /gov แบบ Realtime
+        function updateGovTexts() {
+            const sideAVal = selectA.value || ".......";
+            const sideBVal = selectB.value || ".......";
+            const cdVal = cdTimeSelect.value;
+            const timeVal = startTimeInput.value || "--:--";
+
+            document.getElementById('govText1').innerText = `/gov ขณะนี้แพทย์กำลังเข้าพื้นที่สตอรี่ระหว่างตระกูล ${sideAVal} VS ${sideBVal} ขอความร่วมมือให้หยุดการกระทำทุกรูปแบบ ขอบคุณค่ะ/ครับ`;
+            document.getElementById('govText2').innerText = `/gov ประกาศสตอรี่ระหว่างตระกูล ${sideAVal} VS ${sideBVal} คูลดาวน์ ${cdVal} นาที เริ่ม ${timeVal} น.`;
+        }
+
+        // เมื่อแอดมินเปลี่ยนเวลาคูลดาวน์ ให้คำนวณบวกเวลาเริ่มไฟต์ใหม่ทันที
+        cdTimeSelect.addEventListener('change', () => {
+            autoCalculateStartTime();
+            updateGovTexts();
+        });
+
+        // ผูก Event ติดตามการเปลี่ยนค่าต่าง ๆ บนหน้าจอเพื่ออัปเดตข้อความทันที
+        selectA.addEventListener('input', updateGovTexts);
+        selectB.addEventListener('input', updateGovTexts);
+        startTimeInput.addEventListener('input', updateGovTexts); // กรณีแอดมินใช้เมาส์หรือคีย์บอร์ดปรับเวลาเอง
+
+        // ฟังก์ชันคลิกเดียวเพื่อคัดลอกข้อความลง Clipboard ของคอมพิวเตอร์
+        window.copyToClipboard = function(elementId, btn) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = btn.innerText;
+                btn.innerText = "คัดลอกแล้ว! ✓";
+                btn.style.background = "#2ecc71"; // เปลี่ยนปุ่มเป็นสีเขียวเมื่อคัดลอกสำเร็จ
+                setTimeout(() => {
+                    btn.innerText = originalText;
+                    btn.style.background = "#4a90e2";
+                }, 1500);
+            }).catch(err => {
+                alert("เกิดข้อผิดพลาดในการคัดลอกอัตโนมัติ กรุณาครอบดำข้อความแล้วกด Ctrl+C แทน");
+            });
+        }
+    </script>
+</body>
+</html>
